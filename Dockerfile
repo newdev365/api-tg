@@ -26,7 +26,6 @@ RUN apk add --no-cache \
 WORKDIR /app
 
 # Clonamos el repositorio y compilamos
-
 RUN git clone --recursive https://github.com/tdlib/telegram-bot-api.git \
     && cd telegram-bot-api \
     && git checkout ${TELEGRAM_BOT_API_VERSION} \
@@ -41,27 +40,22 @@ RUN git clone --recursive https://github.com/tdlib/telegram-bot-api.git \
 # ==========================================
 FROM alpine:3.19
 
-
 # dependencias de tiempo de ejecución necesarias
-
+# (Se eliminó 'su-exec' porque ya no hay necesidad de cambiar de usuario)
 RUN apk add --no-cache \
     openssl \
     libstdc++ \
     zlib \
-    libgcc \
-    su-exec
+    libgcc
 
-# Creamos un grupo y usuario de sistema
-RUN addgroup -g 1000 tgbot \
-    && adduser -u 1000 -G tgbot -s /bin/sh -D tgbot
+# Creamos el directorio de datos (SIN chown)
+RUN mkdir -p /data/temp
 
-# Creamos el directorio de datos y asignamos permisos
-RUN mkdir -p /data/temp \
-    && chown -R tgbot:tgbot /data
+# Copiamos el binario compilado (SIN la bandera --chown=tgbot:tgbot)
+COPY --from=builder /usr/local/bin/telegram-bot-api /usr/local/bin/telegram-bot-api
 
-COPY --from=builder --chown=tgbot:tgbot /usr/local/bin/telegram-bot-api /usr/local/bin/telegram-bot-api
-
-COPY --chown=tgbot:tgbot entrypoint.sh /entrypoint.sh
+# Copiamos el script de inicio y le damos permisos (SIN la bandera --chown)
+COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
 # directorio de trabajo
