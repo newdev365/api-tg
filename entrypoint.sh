@@ -24,20 +24,17 @@ fi
 
 if [ -n "$TELEGRAM_DIR" ]; then
     mkdir -p "$TELEGRAM_DIR"
-    chown -R tgbot:tgbot "$TELEGRAM_DIR"
     ARGS="${ARGS} --dir=${TELEGRAM_DIR}"
 fi
 
 if [ -n "$TELEGRAM_TEMP_DIR" ]; then
     mkdir -p "$TELEGRAM_TEMP_DIR"
-    chown -R tgbot:tgbot "$TELEGRAM_TEMP_DIR"
     ARGS="${ARGS} --temp-dir=${TELEGRAM_TEMP_DIR}"
 fi
 
 if [ -n "$TELEGRAM_LOG_FILE" ]; then
     LOG_DIR=$(dirname "$TELEGRAM_LOG_FILE")
     mkdir -p "$LOG_DIR"
-    chown -R tgbot:tgbot "$LOG_DIR"
     ARGS="${ARGS} --log=${TELEGRAM_LOG_FILE}"
 fi
 
@@ -70,4 +67,4 @@ VERSION=$(/usr/local/bin/telegram-bot-api --version | head -n 1)
 echo "Starting telegram-bot-api ($VERSION) with args: $ARGS"
 
 # Ejecuta la API con los argumentos construidos
-exec su-exec tgbot /usr/local/bin/telegram-bot-api $ARGS
+exec /usr/local/bin/telegram-bot-api $ARGS
