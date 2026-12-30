@@ -66,5 +66,7 @@ fi
 VERSION=$(/usr/local/bin/telegram-bot-api --version | head -n 1)
 echo "Starting telegram-bot-api ($VERSION) with args: $ARGS"
 
+umask 0022
+
 # Ejecuta la API con los argumentos construidos
 exec /usr/local/bin/telegram-bot-api $ARGS
